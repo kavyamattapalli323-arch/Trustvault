@@ -5,7 +5,7 @@ const {
   redirectIfAuthenticated,
   createLoginRateLimiter,
 } = require('../middleware/auth');
-const { rotateCsrfToken } = require('../middleware/csrf');
+const { rotateCsrfToken, verifyCsrf } = require('../middleware/csrf');
 const { SESSION_COOKIE_NAME, getCookieOptions } = require('../middleware/session');
 const { createUsersService } = require('../services/users');
 const { createAuditService } = require('../services/audit');
@@ -46,7 +46,7 @@ function createAuthRouter(options = {}) {
     });
   });
 
-  router.post('/signup', redirectIfAuthenticated, async (req, res, next) => {
+  router.post('/signup', verifyCsrf, redirectIfAuthenticated, async (req, res, next) => {
     const email = (req.body && req.body.email) || '';
     const password = (req.body && req.body.password) || '';
 
@@ -74,7 +74,7 @@ function createAuthRouter(options = {}) {
     });
   });
 
-  router.post('/login', redirectIfAuthenticated, loginLimiter, async (req, res, next) => {
+  router.post('/login', verifyCsrf, redirectIfAuthenticated, loginLimiter, async (req, res, next) => {
     const email = (req.body && req.body.email) || '';
     const password = (req.body && req.body.password) || '';
 
@@ -99,7 +99,7 @@ function createAuthRouter(options = {}) {
     }
   });
 
-  router.post('/logout', (req, res, next) => {
+  router.post('/logout', verifyCsrf, (req, res, next) => {
     req.session.destroy((err) => {
       if (err) {
         return next(err);

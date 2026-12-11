@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/">Home</a> |
+      <a href="/documents">My documents</a>
+    </nav>
+
+    <h1>My documents</h1>
+
+    <% if (error) { %>
+      <p role="alert"><strong><%= error %></strong></p>
+    <% } %>
+
+    <section>
+      <h2>Upload a document</h2>
+      <p>Allowed formats: PDF, PNG, JPG. Maximum size: 5 MB.</p>
+      <form method="POST" action="/documents/upload" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="document">Choose file</label><br>
+          <input id="document" name="document" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required>
+        </div>
+        <button type="submit">Upload</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Uploaded files</h2>
+      <% if (documents.length === 0) { %>
+        <p>You have not uploaded any documents yet.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Type</th>
+              <th>Size</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const doc of documents) { %>
+              <tr>
+                <td><%= doc.original_filename %></td>
+                <td><code><%= doc.mime_type %></code></td>
+                <td><%= doc.size_bytes %> bytes</td>
+                <td>
+                  <a href="/documents/<%= doc.id %>/view">View</a> |
+                  <a href="/documents/<%= doc.id %>/download">Download</a>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

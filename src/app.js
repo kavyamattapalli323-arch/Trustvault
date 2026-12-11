@@ -9,6 +9,7 @@ const { createSessionMiddleware } = require('./middleware/session');
 const { ensureCsrfToken, verifyCsrf } = require('./middleware/csrf');
 const { attachCurrentUser } = require('./middleware/auth');
 const { createAuthRouter } = require('./routes/auth');
+const { createDocumentsRouter } = require('./routes/documents');
 
 function createApp(options = {}) {
   const app = express();
@@ -26,7 +27,6 @@ function createApp(options = {}) {
 
   app.use(createSessionMiddleware(options.sessionStore));
   app.use(ensureCsrfToken);
-  app.use(verifyCsrf);
   app.use(attachCurrentUser);
 
   app.get('/', (req, res) => {
@@ -49,6 +49,16 @@ function createApp(options = {}) {
       loginLimiter: options.loginLimiter,
     })
   );
+
+  app.use(
+    createDocumentsRouter({
+      auditService: options.auditService,
+      permissionsService: options.permissionsService,
+      documentsService: options.documentsService,
+    })
+  );
+
+  app.use(verifyCsrf);
 
   app.use((req, res) => {
     res.status(404).render('error', {
