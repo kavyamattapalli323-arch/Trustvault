@@ -63,6 +63,52 @@ function createInMemoryUsersDb() {
   };
 }
 
+function createInMemoryAuditDb() {
+  const rows = [];
+  let nextId = 1;
+  let locked = false;
+
+  const client = {
+    async query(sql, params = []) {
+      if (sql.startsWith('LOCK TABLE audit_log IN EXCLUSIVE MODE')) {
+        locked = true;
+        return { rows: [] };
+      }
+      if (sql.includes('SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1')) {
+        const last = rows[rows.length - 1];
+        return { rows: last ? [{ hash: last.hash }] : [] };
+      }
+      if (sql.includes('INSERT INTO audit_log')) {
+        const [actorId, action, documentId, createdAtIso, prevHash, hash] = params;
+        const row = {
+          id: String(nextId++),
+          actor_id: String(actorId),
+          action,
+          document_id: documentId === null ? null : String(documentId),
+          created_at: new Date(createdAtIso),
+          prev_hash: prevHash,
+          hash,
+        };
+        rows.push(row);
+        return { rows: [row] };
+      }
+      if (sql.includes('FROM audit_log') && sql.includes('ORDER BY id ASC')) {
+        return { rows: rows.map((r) => ({ ...r })) };
+      }
+      throw new Error(`Unexpected SQL in audit test DB: ${sql}`);
+    },
+  };
+
+  return {
+    rows,
+    wasLocked: () => locked,
+    query: client.query,
+    async withTransaction(fn) {
+      return fn(client);
+    },
+  };
+}
+
 function extractCookie(res) {
   const setCookie = res.headers.get('set-cookie');
   if (!setCookie) return null;
@@ -80,17 +126,20 @@ async function startTestServer(options = {}) {
 
   const { createApp } = require('../src/app');
   const { createUsersService } = require('../src/services/users');
+  const { createAuditService } = require('../src/services/audit');
   const { createLoginRateLimiter } = require('../src/middleware/auth');
 
   const db = createInMemoryUsersDb();
+  const auditDb = createInMemoryAuditDb();
   const usersService = createUsersService(db);
+  const auditService = createAuditService(auditDb);
   const sessionStore = new session.MemoryStore();
   const loginLimiter = createLoginRateLimiter({
     windowMs: 60_000,
     limit: options.loginLimit || 10,
   });
 
-  const app = createApp({ sessionStore, usersService, loginLimiter });
+  const app = createApp({ sessionStore, usersService, auditService, loginLimiter });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
@@ -98,6 +147,7 @@ async function startTestServer(options = {}) {
   return {
     baseUrl: `http://127.0.0.1:${port}`,
     db,
+    auditDb,
     sessionStore,
     close: () => new Promise((resolve) => server.close(resolve)),
   };
@@ -282,6 +332,16 @@ test('login verifies bcrypt password, rotates session, supports logout, and enfo
     assert.equal(success.status, 302);
     const loggedInCookie = extractCookie(success);
     assert.ok(loggedInCookie && loggedInCookie !== lCookie);
+
+    // Exactly one login audit entry was recorded (failed attempts and signup logged 0 login events)
+    assert.equal(ctx.auditDb.rows.length, 1);
+    assert.equal(ctx.auditDb.rows[0].action, 'login');
+    assert.equal(ctx.auditDb.rows[0].actor_id, '1');
+    assert.equal(ctx.auditDb.rows[0].document_id, null);
+
+    // Reloading home page while logged in does not log another login event
+    await fetch(`${ctx.baseUrl}/`, { headers: { Cookie: loggedInCookie } });
+    assert.equal(ctx.auditDb.rows.length, 1);
 
     // Attempt 4 exceeds loginLimit=3 -> 429 rate limited
     const lGet2 = await fetch(`${ctx.baseUrl}/login`);

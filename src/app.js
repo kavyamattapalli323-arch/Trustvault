@@ -45,6 +45,7 @@ function createApp(options = {}) {
   app.use(
     createAuthRouter({
       usersService: options.usersService,
+      auditService: options.auditService,
       loginLimiter: options.loginLimiter,
     })
   );

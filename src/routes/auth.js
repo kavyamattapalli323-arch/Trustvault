@@ -8,6 +8,7 @@ const {
 const { rotateCsrfToken } = require('../middleware/csrf');
 const { SESSION_COOKIE_NAME, getCookieOptions } = require('../middleware/session');
 const { createUsersService } = require('../services/users');
+const { createAuditService } = require('../services/audit');
 
 function establishSession(req, user) {
   return new Promise((resolve, reject) => {
@@ -34,6 +35,7 @@ function establishSession(req, user) {
 function createAuthRouter(options = {}) {
   const router = express.Router();
   const usersService = options.usersService || createUsersService();
+  const auditService = options.auditService || createAuditService();
   const loginLimiter = options.loginLimiter || createLoginRateLimiter();
 
   router.get('/signup', redirectIfAuthenticated, (req, res) => {
@@ -86,6 +88,10 @@ function createAuthRouter(options = {}) {
         });
       }
 
+      await auditService.recordEvent({
+        actorId: user.id,
+        action: 'login',
+      });
       await establishSession(req, user);
       return res.redirect('/');
     } catch (err) {
