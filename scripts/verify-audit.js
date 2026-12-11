@@ -1,6 +1,7 @@
 'use strict';
 
 const defaultDb = require('../src/db/pool');
+const { logError } = require('../src/config/logger');
 const { GENESIS_HASH, computeAuditHash } = require('../src/services/audit');
 
 async function verifyAuditLog(db = defaultDb) {
@@ -62,7 +63,7 @@ if (require.main === module) {
       await defaultDb.pool.end();
     })
     .catch(async (err) => {
-      console.error('Audit log verification error:', err);
+      logError('verify-audit', err);
       await defaultDb.pool.end();
       process.exit(1);
     });

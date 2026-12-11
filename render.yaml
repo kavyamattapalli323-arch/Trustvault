@@ -1,0 +1,31 @@
+databases:
+  - name: trustvault-db
+    plan: free
+    databaseName: trustvault
+    user: trustvault
+
+services:
+  - type: web
+    name: trustvault
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    # Runs migrations safely under a PostgreSQL advisory lock before starting the server.
+    # On Render paid plans, move `npm run migrate` into `preDeployCommand` and set `startCommand: npm start`.
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trustvault-db
+          property: connectionString

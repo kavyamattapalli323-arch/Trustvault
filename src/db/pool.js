@@ -3,9 +3,21 @@
 const { Pool } = require('pg');
 const env = require('../config/env');
 
-const pool = new Pool({
-  connectionString: env.databaseUrl,
-});
+function buildPoolConfig() {
+  const config = {
+    connectionString: env.databaseUrl,
+  };
+
+  if (env.databaseSsl) {
+    config.ssl = {
+      rejectUnauthorized: env.databaseSslRejectUnauthorized,
+    };
+  }
+
+  return config;
+}
+
+const pool = new Pool(buildPoolConfig());
 
 /**
  * Run a single parameterized SQL query against the pool.
@@ -39,6 +51,7 @@ async function withTransaction(fn) {
 }
 
 module.exports = {
+  buildPoolConfig,
   pool,
   query,
   withTransaction,

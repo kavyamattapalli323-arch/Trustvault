@@ -1,4 +1,30 @@
 node_modules/
+
+# Environment & secrets (keep .env.example tracked)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Database dumps & backups (keep migrations/*.sql tracked)
+*.dump
+*.bak
+*.sql.gz
+*.sqlite
+*.sqlite3
+dump.sql
+*backup*.sql
+dumps/
+backups/
+
+# Logs & OS files
 *.log
+npm-debug.log*
 .DS_Store
+Thumbs.db
