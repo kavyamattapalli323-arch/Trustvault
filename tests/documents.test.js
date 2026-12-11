@@ -137,6 +137,9 @@ function createInMemoryStoreDb() {
         const doc = documents.find((d) => d.id === String(params[0]));
         return { rows: doc ? [{ content: doc.content }] : [] };
       }
+      if (sql.includes('FROM document_shares')) {
+        return { rows: [] };
+      }
       throw new Error(`Unexpected pool SQL: ${sql}`);
     },
     async withTransaction(fn) {

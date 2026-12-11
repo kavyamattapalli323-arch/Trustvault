@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/">Home</a> |
+      <a href="/documents">My documents</a> |
+      <a href="/shared">Shared with me</a> |
+      <a href="/documents/<%= document.id %>/logs">Audit log</a>
+    </nav>
+
+    <h1>Manage: <%= document.original_filename %></h1>
+
+    <% if (error) { %>
+      <p role="alert"><strong><%= error %></strong></p>
+    <% } %>
+
+    <section>
+      <h2>Share with a user</h2>
+      <form method="POST" action="/documents/<%= document.id %>/share">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="email">User email</label><br>
+          <input id="email" name="email" type="email" required>
+        </div>
+        <div>
+          <label for="permission">Permission</label><br>
+          <select id="permission" name="permission" required>
+            <option value="view">View only</option>
+            <option value="download">View and download</option>
+          </select>
+        </div>
+        <button type="submit">Share</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Active shares</h2>
+      <% if (shares.length === 0) { %>
+        <p>This document is not shared with anyone.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Permission</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const share of shares) { %>
+              <tr>
+                <td><%= share.shared_with_email %></td>
+                <td><code><%= share.permission %></code></td>
+                <td>
+                  <form method="POST" action="/documents/<%= document.id %>/revoke">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="userId" value="<%= share.shared_with_user_id %>">
+                    <button type="submit">Revoke</button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+
+    <section>
+      <h2>Delete document</h2>
+      <p>Deleting removes access for everyone immediately while keeping immutable audit records.</p>
+      <form method="POST" action="/documents/<%= document.id %>/delete">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit">Delete document</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

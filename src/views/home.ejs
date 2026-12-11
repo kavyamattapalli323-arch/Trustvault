@@ -10,7 +10,7 @@
     <h1>TrustVault</h1>
     <% if (currentUser) { %>
       <p>Signed in as <strong><%= currentUser.email %></strong> (role: <code><%= currentUser.role %></code>).</p>
-      <p><a href="/documents">My documents</a></p>
+      <p><a href="/documents">My documents</a> | <a href="/shared">Shared with me</a></p>
       <form method="POST" action="/logout">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <button type="submit">Log out</button>

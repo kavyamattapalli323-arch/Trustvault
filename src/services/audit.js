@@ -68,8 +68,21 @@ function createAuditService(db = defaultDb) {
     return db.withTransaction((txClient) => appendWithClient(txClient, event));
   }
 
+  async function listDocumentLogs(documentId) {
+    const { rows } = await db.query(
+      `SELECT a.id, a.actor_id, u.email AS actor_email, a.action, a.document_id, a.created_at, a.prev_hash, a.hash
+       FROM audit_log a
+       JOIN users u ON u.id = a.actor_id
+       WHERE a.document_id = $1
+       ORDER BY a.id DESC`,
+      [String(documentId)]
+    );
+    return rows;
+  }
+
   return {
     recordEvent,
+    listDocumentLogs,
   };
 }
 

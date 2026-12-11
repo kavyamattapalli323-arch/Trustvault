@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/">Home</a> |
+      <a href="/documents">My documents</a> |
+      <a href="/shared">Shared with me</a> |
+      <a href="/documents/<%= document.id %>/manage">Manage</a>
+    </nav>
+
+    <h1>Audit log: <%= document.original_filename %></h1>
+
+    <% if (logs.length === 0) { %>
+      <p>No audit events recorded for this document.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Hash</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const entry of logs) { %>
+            <tr>
+              <td><%= new Date(entry.created_at).toISOString() %></td>
+              <td><%= entry.actor_email %></td>
+              <td><code><%= entry.action %></code></td>
+              <td><code><%= entry.hash.slice(0, 16) %>...</code></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    <% } %>
+  </main>
+</body>
+</html>

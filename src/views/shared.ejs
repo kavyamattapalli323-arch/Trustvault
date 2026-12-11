@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/">Home</a> |
+      <a href="/documents">My documents</a> |
+      <a href="/shared">Shared with me</a>
+    </nav>
+
+    <h1>Shared with me</h1>
+
+    <% if (documents.length === 0) { %>
+      <p>No documents are currently shared with you.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Filename</th>
+            <th>Owner</th>
+            <th>Access</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const doc of documents) { %>
+            <tr>
+              <td><%= doc.original_filename %></td>
+              <td><%= doc.owner_email %></td>
+              <td><code><%= doc.permission %></code></td>
+              <td>
+                <a href="/documents/<%= doc.id %>/view">View</a>
+                <% if (doc.permission === 'download') { %>
+                  | <a href="/documents/<%= doc.id %>/download">Download</a>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    <% } %>
+  </main>
+</body>
+</html>

@@ -9,7 +9,8 @@
   <main>
     <nav>
       <a href="/">Home</a> |
-      <a href="/documents">My documents</a>
+      <a href="/documents">My documents</a> |
+      <a href="/shared">Shared with me</a>
     </nav>
 
     <h1>My documents</h1>
@@ -53,7 +54,9 @@
                 <td><%= doc.size_bytes %> bytes</td>
                 <td>
                   <a href="/documents/<%= doc.id %>/view">View</a> |
-                  <a href="/documents/<%= doc.id %>/download">Download</a>
+                  <a href="/documents/<%= doc.id %>/download">Download</a> |
+                  <a href="/documents/<%= doc.id %>/manage">Share / Delete</a> |
+                  <a href="/documents/<%= doc.id %>/logs">Audit log</a>
                 </td>
               </tr>
             <% } %>
@@ -61,6 +64,39 @@
         </table>
       <% } %>
     </section>
+
+    <% if (currentUser && currentUser.role === 'admin') { %>
+      <section>
+        <h2>All active documents (Admin)</h2>
+        <% if (adminDocuments.length === 0) { %>
+          <p>No active documents in the system.</p>
+        <% } else { %>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Owner</th>
+                <th>Filename</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for (const doc of adminDocuments) { %>
+                <tr>
+                  <td><%= doc.id %></td>
+                  <td><%= doc.owner_email %></td>
+                  <td><%= doc.original_filename %></td>
+                  <td>
+                    <a href="/documents/<%= doc.id %>/manage">Manage / Revoke / Delete</a> |
+                    <a href="/documents/<%= doc.id %>/logs">Audit log</a>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        <% } %>
+      </section>
+    <% } %>
   </main>
 </body>
 </html>
