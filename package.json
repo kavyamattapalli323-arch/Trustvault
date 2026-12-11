@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "migrate": "node src/db/migrate.js",
     "verify-audit": "node scripts/verify-audit.js",
-    "test": "node --test"
+    "test": "node --test tests/foundation.test.js tests/auth.test.js tests/audit.test.js tests/documents.test.js tests/sharing.test.js tests/attack.test.js",
+    "test:pg": "node --test tests/postgres.attack.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
