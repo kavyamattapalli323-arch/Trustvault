@@ -9,9 +9,13 @@
     "test": "node --test"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.7",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
     "helmet": "^8.0.0",
     "pg": "^8.13.3"
   }

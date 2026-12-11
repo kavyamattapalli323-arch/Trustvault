@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
+const session = require('express-session');
 
 function clearAppModules() {
   const srcRoot = path.resolve(__dirname, '../src');
@@ -45,7 +46,8 @@ test('app serves GET / with security headers and 404 for unknown routes', async 
   process.env.SESSION_SECRET = 'a'.repeat(32);
   clearAppModules();
 
-  const app = require('../src/app');
+  const { createApp } = require('../src/app');
+  const app = createApp({ sessionStore: new session.MemoryStore() });
   const server = http.createServer(app);
 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

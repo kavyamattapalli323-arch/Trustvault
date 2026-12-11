@@ -8,7 +8,19 @@
 <body>
   <main>
     <h1>TrustVault</h1>
-    <p>Foundation initialized. Authentication and document features will be added in the next steps.</p>
+    <% if (currentUser) { %>
+      <p>Signed in as <strong><%= currentUser.email %></strong> (role: <code><%= currentUser.role %></code>).</p>
+      <form method="POST" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit">Log out</button>
+      </form>
+    <% } else { %>
+      <p>Secure server-rendered document sharing.</p>
+      <p>
+        <a href="/login">Log in</a> |
+        <a href="/signup">Sign up</a>
+      </p>
+    <% } %>
   </main>
 </body>
 </html>
