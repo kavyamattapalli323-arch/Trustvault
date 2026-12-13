@@ -1,27 +1,295 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %></title>
+  <meta name="theme-color" content="#eef3ff">
+  <title><%= title %> | TrustVault</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #172554;
+      background:
+        radial-gradient(circle at 10% 15%, #c4e5ff 0, transparent 32%),
+        radial-gradient(circle at 90% 85%, #d9c8ff 0, transparent 35%),
+        linear-gradient(135deg, #eef7ff, #f4f0ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 35px 18px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1050px;
+      text-align: center;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1685ff, #4433c8);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      box-shadow: 0 9px 22px #4269c744;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 54px);
+      letter-spacing: -2px;
+      color: #14264c;
+    }
+
+    h1 span {
+      color: #2563eb;
+    }
+
+    .tagline {
+      font-size: 21px;
+      font-weight: 700;
+      margin-top: 15px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 16px;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .card {
+      max-width: 570px;
+      margin: 35px auto;
+      padding: 38px 32px;
+      border: 1px solid #ffffff;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 18px 55px rgba(48, 74, 140, 0.14);
+    }
+
+    .card h2 {
+      font-size: 27px;
+      margin-bottom: 13px;
+    }
+
+    .card p {
+      color: #64748b;
+      line-height: 1.7;
+      margin-bottom: 23px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 13px;
+    }
+
+    .btn {
+      display: inline-block;
+      min-width: 145px;
+      padding: 14px 24px;
+      border-radius: 11px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      transition: 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .primary {
+      color: white;
+      background: linear-gradient(110deg, #1677f9, #5144dc);
+      box-shadow: 0 7px 17px #3866d944;
+    }
+
+    .secondary {
+      color: #2854a5;
+      background: #edf4ff;
+      border: 1px solid #d8e5ff;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px #3866d933;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 42px;
+    }
+
+    .feature {
+      padding: 22px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid #ffffff;
+    }
+
+    .feature .icon {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .feature h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .feature p {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .logout-form {
+      margin-top: 20px;
+    }
+
+    .footer {
+      margin-top: 35px;
+      color: #8491aa;
+      font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 30px 20px;
+      }
+
+      .tagline {
+        font-size: 18px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <main>
-    <h1>TrustVault</h1>
-    <% if (currentUser) { %>
-      <p>Signed in as <strong><%= currentUser.email %></strong> (role: <code><%= currentUser.role %></code>).</p>
-      <p><a href="/documents">My documents</a> | <a href="/shared">Shared with me</a></p>
-      <form method="POST" action="/logout">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit">Log out</button>
-      </form>
-    <% } else { %>
-      <p>Secure server-rendered document sharing.</p>
-      <p>
-        <a href="/login">Log in</a> |
-        <a href="/signup">Sign up</a>
-      </p>
-    <% } %>
+  <main class="container">
+
+    <div class="brand">
+      <div class="logo">🔐</div>
+      <h1>Trust<span>Vault</span></h1>
+    </div>
+
+    <p class="tagline">Secure. Manage. Share.</p>
+    <p class="subtitle">
+      Your important documents deserve better protection.<br>
+      Store and share your sensitive documents with confidence.
+    </p>
+
+    <section class="card">
+
+      <% if (currentUser) { %>
+
+        <h2>Welcome to TrustVault!</h2>
+
+        <p>
+          Signed in as <strong><%= currentUser.email %></strong><br>
+          Role: <strong><%= currentUser.role %></strong>
+        </p>
+
+        <div class="actions">
+          <a class="btn primary" href="/documents">
+            📁 My Documents
+          </a>
+
+          <a class="btn secondary" href="/shared">
+            🤝 Shared With Me
+          </a>
+        </div>
+
+        <form class="logout-form" method="POST" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn secondary" type="submit">
+            Log Out
+          </button>
+        </form>
+
+      <% } else { %>
+
+        <h2>Your Documents. Your Control.</h2>
+
+        <p>
+          A secure platform to manage your important files,
+          protect your privacy, and share documents with confidence.
+        </p>
+
+        <div class="actions">
+          <a class="btn primary" href="/login">
+            Log In →
+          </a>
+
+          <a class="btn secondary" href="/signup">
+            Create Account
+          </a>
+        </div>
+
+      <% } %>
+
+    </section>
+
+    <section class="features">
+
+      <div class="feature">
+        <div class="icon">🛡️</div>
+        <h3>Secure Protection</h3>
+        <p>Security-focused account and document access controls.</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon">📂</div>
+        <h3>Easy Management</h3>
+        <p>Keep your important documents organized and accessible.</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon">📋</div>
+        <h3>Activity Tracking</h3>
+        <p>Audit logging helps track important application activities.</p>
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      © 2026 TrustVault. Secure document management.
+    </footer>
+
   </main>
 </body>
 </html>
